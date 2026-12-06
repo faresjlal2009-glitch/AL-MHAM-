@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171923">
+  <title>منظّم الأسبوع</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #202437;
+      --muted: #858ba0;
+      --primary: #635bdb;
+      --primary-soft: #efedff;
+      --border: #e8eaf2;
+      --green: #159b72;
+      --shadow: 0 10px 30px rgba(32,36,55,.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .wrap { width: min(1100px, 100% - 32px); margin: 0 auto; padding: 34px 0 50px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+    .eyebrow { color: var(--primary); font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 34px); }
+    .subtitle { color: var(--muted); margin: 9px 0 0; font-size: 14px; line-height: 1.7; }
+    .today { background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 14px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .summary {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .summary-title { font-weight: bold; margin-bottom: 7px; }
+    .summary-text { color: var(--muted); font-size: 13px; }
+    .progress-track { height: 9px; background: #eeeef6; border-radius: 20px; overflow: hidden; margin-top: 14px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8179f2, var(--primary)); border-radius: inherit; transition: width .25s ease; }
+    .progress-number { color: var(--primary); font-size: 25px; font-weight: bold; direction: ltr; }
+    .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+    .day-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .day-name { font-size: 17px; font-weight: bold; }
+    .day-count { font-size: 12px; color: var(--muted); background: #f4f5fa; padding: 6px 9px; border-radius: 20px; white-space: nowrap; }
+    .task-list { display: flex; flex-direction: column; gap: 9px; min-height: 12px; }
+    .task {
+      display: flex; align-items: center; gap: 10px; padding: 10px 11px;
+      background: #fafbfe; border: 1px solid #f0f1f6; border-radius: 11px;
+    }
+    .task input[type="checkbox"] {
+      appearance: none; width: 19px; height: 19px; flex: 0 0 19px; margin: 0;
+      border: 1.7px solid #c7cad8; border-radius: 6px; cursor: pointer; position: relative; background: white;
+    }
+    .task input[type="checkbox"]:checked { background: var(--green); border-color: var(--green); }
+    .task input[type="checkbox"]:checked::after {
+      content: "✓"; color: white; font-size: 14px; font-weight: bold;
+      position: absolute; inset: -1px 0 0; display: grid; place-items: center;
+    }
+    .task-text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .task.done .task-text { color: #9a9eac; text-decoration: line-through; }
+    .delete-task { border: 0; background: transparent; color: #b5b8c5; cursor: pointer; font-size: 19px; line-height: 1; padding: 2px 4px; }
+    .delete-task:hover { color: #e05b65; }
+    .add-form { display: flex; gap: 8px; margin-top: 13px; }
+    .add-form input {
+      min-width: 0; flex: 1; border: 1px solid var(--border); background: white; border-radius: 10px;
+      padding: 11px 12px; font: inherit; font-size: 13px; outline: none;
+    }
+    .add-form input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .add-form button {
+      border: 0; background: var(--primary); color: white; border-radius: 10px;
+      padding: 0 15px; font: inherit; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap;
+    }
+    .add-form button:hover { background: #5149c7; }
+    .empty { color: #b0b4c1; font-size: 12px; padding: 5px 2px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 25px; }
+    @media (min-width: 900px) { .days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 22px, 500px); padding-top: 23px; }
+      header { align-items: flex-start; flex-direction: column; margin-bottom: 19px; }
+      .today { align-self: stretch; text-align: center; }
+      .summary { padding: 16px; gap: 12px; }
+      .days { grid-template-columns: 1fr; gap: 12px; }
+      .day-card { padding: 15px; }
+      .add-form button { padding: 0 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">خطّط أسبوعك • أنجز أهدافك</div>
+        <h1>منظّم الأسبوع</h1>
+        <p class="subtitle">اكتب مهام كل يوم، وحدد علامة الصح عند الانتهاء منها.</p>
+      </div>
+      <div class="today" id="today"></div>
+    </header>
+
+    <section class="summary" aria-label="ملخص الإنجاز">
+      <div>
+        <div class="summary-title">إنجازك هذا الأسبوع</div>
+        <div class="summary-text" id="summaryText">ابدأ بإضافة مهامك للأسبوع.</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="progress-number" id="progressNumber">0%</div>
+    </section>
+
+    <section class="days" id="days"></section>
+    <footer>يتم حفظ مهامك تلقائيًا على هذا الجهاز.</footer>
+  </main>
+
+  <script>
+    const dayNames = [
+      "السبت", "الأحد", "الإثنين", "الثلاثاء",
+      "الأربعاء", "الخميس", "الجمعة"
+    ];
+    const storageKey = "weekly-task-planner-v1";
+    let weekData = loadData();
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved === "object") {
+          dayNames.forEach(day => { if (!Array.isArray(saved[day])) saved[day] = []; });
+          return saved;
+        }
+      } catch (error) {}
+      return Object.fromEntries(dayNames.map(day => [day, []]));
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(weekData));
+      updateSummary();
+    }
+
+    function renderDays() {
+      const container = document.getElementById("days");
+      container.innerHTML = "";
+      dayNames.forEach((day, dayIndex) => {
+        const card = document.createElement("article");
+        card.className = "day-card";
+        card.innerHTML = `
+          <div class="day-head">
+            <div class="day-name">${day}</div>
+            <div class="day-count" id="count-${dayIndex}"></div>
+          </div>
+          <div class="task-list" id="list-${dayIndex}"></div>
+          <form class="add-form" data-day="${dayIndex}">
+            <input type="text" maxlength="120" placeholder="اكتب مهمة جديدة..." aria-label="مهمة جديدة ليوم ${day}">
+            <button type="submit">إضافة +</button>
+          </form>
+        `;
+        container.appendChild(card);
+
+        card.querySelector("form").addEventListener("submit", event => {
+          event.preventDefault();
+          const input = event.currentTarget.querySelector("input");
+          const value = input.value.trim();
+          if (!value) { input.focus(); return; }
+          weekData[day].push({ id: makeId(), text: value, done: false });
+          saveData();
+          renderDays();
+          document.querySelector(`#days .day-card:nth-child(${dayIndex + 1}) .add-form input`).focus();
+        });
+        renderTasks(day, dayIndex);
+      });
+      updateSummary();
+    }
+
+    function renderTasks(day, dayIndex) {
+      const list = document.getElementById(`list-${dayIndex}`);
+      const count = document.getElementById(`count-${dayIndex}`);
+      const tasks = weekData[day];
+      const completed = tasks.filter(task => task.done).length;
+      count.textContent = `${completed} من ${tasks.length} مكتملة`;
+      list.innerHTML = "";
+
+      if (tasks.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "لا توجد مهام بعد — أضف أول مهمة.";
+        list.appendChild(empty);
+        return;
+      }
+
+      tasks.forEach(task => {
+        const row = document.createElement("div");
+        row.className = `task${task.done ? " done" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.setAttribute("aria-label", `تحديد إنجاز المهمة: ${task.text}`);
+        checkbox.addEventListener("change", () => {
+          task.done = checkbox.checked;
+          saveData();
+          renderDays();
+        });
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = task.text;
+
+        const remove = document.createElement("button");
+        remove.className = "delete-task";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "حذف المهمة";
+        remove.setAttribute("aria-label", `حذف المهمة: ${task.text}`);
+        remove.addEventListener("click", () => {
+          weekData[day] = weekData[day].filter(item => item.id !== task.id);
+          saveData();
+          renderDays();
+        });
+
+        row.append(checkbox, text, remove);
+        list.appendChild(row);
+      });
+    }
+
+    function updateSummary() {
+      const allTasks = dayNames.flatMap(day => weekData[day]);
+      const completed = allTasks.filter(task => task.done).length;
+      const total = allTasks.length;
+      const percent = total ? Math.round(completed / total * 100) : 0;
+      document.getElementById("progressNumber").textContent = `${percent}%`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+      document.getElementById("summaryText").textContent = total
+        ? `أنجزت ${completed} من أصل ${total} مهمة. ${completed === total ? "أحسنت! أكملت كل مهامك." : "استمر، خطوة صغيرة كل يوم تصنع فرقًا."}`
+        : "ابدأ بإضافة مهامك للأسبوع.";
+    }
+
+    function makeId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    const now = new Date();
+    document.getElementById("today").textContent = `اليوم: ${now.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}`;
+    renderDays();
+  </script>
+</body>
+</html>
