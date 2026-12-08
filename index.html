@@ -76,6 +76,20 @@
     }
     .add-form button:hover { background: #5149c7; }
     .empty { color: #b0b4c1; font-size: 12px; padding: 5px 2px; }
+    .notes-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; box-shadow: var(--shadow); margin-top: 18px;
+    }
+    .notes-title { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+    .notes-hint { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+    .notes-area {
+      display: block; width: 100%; min-height: 125px; resize: vertical;
+      border: 1px solid var(--border); background: #fafbfe; border-radius: 11px;
+      padding: 12px; font: inherit; font-size: 14px; line-height: 1.8;
+      color: var(--text); outline: none;
+    }
+    .notes-area:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .notes-status { color: var(--green); font-size: 12px; margin-top: 8px; min-height: 16px; }
     footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 25px; }
     @media (min-width: 900px) { .days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 560px) {
@@ -110,7 +124,16 @@
     </section>
 
     <section class="days" id="days"></section>
-    <footer>يتم حفظ مهامك تلقائيًا على هذا الجهاز.</footer>
+
+    <section class="notes-card">
+      <div class="notes-title">ملاحظات الأسبوع</div>
+      <div class="notes-hint">اكتب أي أفكار أو تذكيرات أو تفاصيل تريد الرجوع إليها.</div>
+      <textarea class="notes-area" id="weeklyNotes" maxlength="5000"
+        placeholder="اكتب ملاحظاتك هنا..."></textarea>
+      <div class="notes-status" id="notesStatus" aria-live="polite">يتم حفظ الملاحظات تلقائيًا.</div>
+    </section>
+
+    <footer>يتم حفظ مهامك وملاحظاتك تلقائيًا على هذا الجهاز.</footer>
   </main>
 
   <script>
@@ -241,6 +264,21 @@
     const now = new Date();
     document.getElementById("today").textContent = `اليوم: ${now.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}`;
     renderDays();
+
+    // حفظ الملاحظات تلقائيًا على نفس الجهاز والمتصفح
+    const notesArea = document.getElementById("weeklyNotes");
+    const notesStorageKey = "weekly-task-planner-notes-v1";
+    notesArea.value = localStorage.getItem(notesStorageKey) || "";
+    let notesSaveMessage;
+    notesArea.addEventListener("input", () => {
+      localStorage.setItem(notesStorageKey, notesArea.value);
+      const status = document.getElementById("notesStatus");
+      status.textContent = "تم حفظ الملاحظات تلقائيًا.";
+      clearTimeout(notesSaveMessage);
+      notesSaveMessage = setTimeout(() => {
+        status.textContent = "يتم حفظ الملاحظات تلقائيًا.";
+      }, 1800);
+    });
   </script>
 </body>
 </html>
